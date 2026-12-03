@@ -2089,22 +2089,57 @@ async function handleCadUsuario(e) {
     return;
   }
 
+  const nome = document.getElementById('cad-u-nome').value.trim();
+  const email = document.getElementById('cad-u-email').value.trim().toLowerCase();
+  const senha = document.getElementById('cad-u-senha').value.trim();
+
+  // Declaração da CNH e status inicial que estavam faltando
   const cnhInput = (document.getElementById('cad-u-cnh')?.value || '').trim();
-  const cnhValida = validarNumeroCNH(cnhInput);
+  const cnhValida = typeof validarNumeroCNH === 'function' ? validarNumeroCNH(cnhInput) : false;
   const statusInicial = cnhValida ? 'Ativo' : 'Inativo';
   const cnhFinal = cnhValida ? cnhInput.replace(/\D/g, '') : (cnhInput || '');
 
-  const novoUsuario = {
-    nome: document.getElementById('cad-u-nome').value.trim(),
-    email: document.getElementById('cad-u-email').value.trim().toLowerCase(),
-    senha: document.getElementById('cad-u-senha').value.trim(),
-    cnh: cnhFinal,
-    status: statusInicial
-  };
+  if (senha.length < 6) {
+    alert("⚠️ A senha deve ter no mínimo 6 caracteres (exigência do Supabase Auth).");
+    return;
+  }
 
   try {
-    const { error } = await db.from('usuarios').insert([novoUsuario]);
-    if (error) throw error;
+    const authClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false
+      }
+    });
+
+    const { data: authData, error: authError } = await authClient.auth.signUp({
+      email: email,
+      password: senha,
+      options: {
+        data: {
+          nome: nome,
+          cnh: cnhFinal,
+          perfil: 'motorista'
+        }
+      }
+    });
+
+    if (authError) throw authError;
+    if (!authData?.user?.id) {
+      throw new Error("Não foi possível gerar o ID do usuário no Authentication.");
+    }
+
+    const novoUsuario = {
+      id: authData.user.id,
+      nome: nome,
+      email: email,
+      cnh: cnhFinal,
+      status: statusInicial,
+      perfil: 'motorista'
+    };
+
+    const { error: dbError } = await db.from('usuarios').insert([novoUsuario]);
+    if (dbError) throw dbError;
 
     e.target.reset();
     if (statusInicial === 'Ativo') {
@@ -2131,20 +2166,15 @@ function abrirModalEditUsuario(usuarioId) {
   const elId = document.getElementById('edit-u-id');
   const elNome = document.getElementById('edit-u-nome');
   const elEmail = document.getElementById('edit-u-email');
-  const elSenha = document.getElementById('edit-u-senha');
   const elCnh = document.getElementById('edit-u-cnh');
   const elStatus = document.getElementById('edit-u-status');
 
   if (elId) elId.value = u.id;
   if (elNome) elNome.value = u.nome || '';
   if (elEmail) elEmail.value = u.email || '';
-  if (elSenha) {
-    elSenha.type = 'text';
-    elSenha.value = u.senha || '';
-  }
   if (elCnh) elCnh.value = u.cnh || '';
   if (elStatus) {
-    elStatus.value = validarNumeroCNH(u.cnh) ? 'Ativo' : (u.status || 'Inativo');
+    elStatus.value = u.status || (validarNumeroCNH(u.cnh) ? 'Ativo' : 'Inativo');
   }
 
   const modal = document.getElementById('modal-edit-usuario');
@@ -2175,9 +2205,8 @@ async function handleSalvarEditUsuario(e) {
   const dadosAtualizados = {
     nome: document.getElementById('edit-u-nome').value.trim(),
     email: document.getElementById('edit-u-email').value.trim().toLowerCase(),
-    senha: document.getElementById('edit-u-senha').value.trim(),
     cnh: cnhInput.replace(/\D/g, ''),
-    status: 'Ativo'
+    status: document.getElementById('edit-u-status')?.value || 'Ativo'
   };
 
   try {
@@ -2185,7 +2214,7 @@ async function handleSalvarEditUsuario(e) {
     if (error) throw error;
 
     fecharModalEditUsuario();
-    alert("Condutor atualizado e ATIVADO com sucesso!");
+    alert("✅ Condutor atualizado com sucesso!");
     await carregarTodosDadosDoBanco();
   } catch (err) {
     alert("Erro ao atualizar usuário: " + err.message);
