@@ -13,7 +13,7 @@ const FIN_ADMIN_EMAIL = "admfin@arvo.tec.br";
 const DEV_ADMIN_EMAIL = "desv@arvo.tec.br";
 const DAYANE_ADMIN_EMAIL = "dayane@arvo.tec.br";
 
-// Lista com privilégios de Admin Master (gerenciamento total)
+// Lista com privilégios de Admin Master (gerenciamento total) Alterações
 const ADMINS_MASTERS = [
   ADMIN_EMAIL.toLowerCase(),
   DEV_ADMIN_EMAIL.toLowerCase(),
