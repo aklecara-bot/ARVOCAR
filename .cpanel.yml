@@ -2,4 +2,5 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home1/fabr7853/fronnil.com/
-    - /bin/cp -R * $DEPLOYPATH
+    - /bin/rm -rf ${DEPLOYPATH}*
+    - /bin/cp -R web/dist/* $DEPLOYPATH
