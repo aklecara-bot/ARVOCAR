@@ -1391,6 +1391,7 @@ function mapearImagemCarro(carro) {
   if (ref.includes('CRETA')) return '/imagens/creta.png';
   if (ref.includes('PULSE')) return '/imagens/pulse.png';
   if (ref.includes('FIORINO')) return '/imagens/fiorino.png';
+  if (ref.includes('HILUX')) return '/imagens/hilux.png';
 
   return '/imagens/mobi.png';
 }
