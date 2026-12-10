@@ -1,6 +1,6 @@
+YAML
 ---
 deployment:
   tasks:
     - export DEPLOYPATH=/home1/fabr7853/fronnil.com/
-    - /bin/rm -rf ${DEPLOYPATH}*
-    - /bin/cp -R web/dist/* $DEPLOYPATH
+    - /bin/cp -R * $DEPLOYPATH

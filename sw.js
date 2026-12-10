@@ -1,7 +1,7 @@
 // =========================================================================
 // SERVICE WORKER - PWA OFFLINE CACHEE
 // =========================================================================
-const CACHE_NAME = 'arvo-mobile-v1.72';
+const CACHE_NAME = 'arvo-mobile-v1.73';
 
 const ASSETS_TO_CACHE = [
   '/arvocarmobile/frontendmobile/mobile.html',
